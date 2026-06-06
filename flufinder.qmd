@@ -5,4 +5,126 @@ format: pdf
 editor: visual
 ---
 
-## 
+## Function 1:
+```{r}
+upload_fasta <- function(fasta_filname){
+  library(seqinr)
+  read.fasta(fasta_filname, seqtype = "AA", as.string = TRUE, set.attributes = FALSE)}
+  
+#Testing the new function:
+upload_fasta("testfasta.txt")
+
+upload_fasta("testfasta.txt")$A
+```
+
+## Function 2:
+```{r}
+trypsinize <- function(proteins){
+  library(stringr)
+  lapply(proteins, str_split_1, pattern = "(?<=R|K)")}
+
+#testing the function:
+proteins <- list(A="LVKLHHIIFESMLKDMQRRHRVW", B="ADEFQGSMQKIEACWQSYDVQF",
+C="MINEPFSWRLEFHLSERKYDEIM")
+
+trypsinize(proteins)
+trypsinize(proteins)$A
+```
+
+## Function 3:
+```{r}
+split_peptides <- function(peptides){
+  library(stringr)
+  lapply(peptides, str_split, pattern = "")}
+
+#testing the function:
+peptides <- list(A=c("LVK","LHHIIFESMLK","DMQR","R","HR","VW"),
+B=c("ADEFQGSMQK","IEACWQSYDVQF"),
+C=c("MINEPFSWR","LEFHLSER","K","YDEIM"))
+
+split_peptides(peptides)
+split_peptides(peptides)$B
+```
+
+## Function 4:
+```{r}
+splitpeptides_to_masses <- function(aa) {
+ aa_masses <- c(A=71.037, R=156.101, N=114.042, D=115.026, C=103.009,
+Q=128.058, E=129.042, G=57.021, H=137.058, I=113.084, L=113.084,
+K=128.094, M=131.040, F=147.068, P=97.052, S=87.032, T=101.047,
+W=186.079, Y=163.063, V=99.068)
+
+# Looping over each list of peptides and mapping amino acids to masses,returning the sum as peptide masses
+ peptide_masses <- aa
+
+ for(i in 1:length(aa)) {
+ peptide_masses[[i]] <- lapply(aa[[i]],
+ function(x) sum(aa_masses[x]))
+ }
+
+# Unlisting the inner lists to generate a list of vectors of masses for each protein
+ lapply(peptide_masses, unlist)
+}
+
+#testing the function:
+aa <- list(A=list(c("L","V","K"),
+c("L","H","H","I","I","F","E","S","M","L","K"), c("D","M","Q","R")),
+B=list(c("A","D","E","F","Q","G","S","M","Q","K"),
+c("I","E","A","C","W","Q","S","Y","D","V","Q","F")),
+C=list(c("M","I","N","E","P","F","S","W","R"),
+c("L","E","F","H","L","S","E","R"), c("Y","D","E","I","M")))
+
+splitpeptides_to_masses(aa)
+splitpeptides_to_masses(aa)$A
+```
+
+## Function 5:
+```{r}
+count_matching_masses <- function(protein_masses, sample){
+  df <- as.data.frame(sapply(protein_masses, function (x)
+  sum(as.character(sample) %in% as.character(x))))
+  names(df) <- "peptide_counts"
+  return(df)
+}
+  
+#Testing the function:
+masses_list <- list(A=c(340.246, 1348.728, 530.225), B=c(1121.476,
+1469.624), C=c(1160.540, 1011.511, 651.255))
+sample <- c(340.246, 530.225, 1348.728)
+
+count_matching_masses(masses_list, sample)
+```
+
+```{r}
+#testing function #5 again:
+new.sample <- c(116.540, 651.255, 340.246)
+
+count_matching_masses(masses_list, new.sample)
+```
+
+## Function 6:
+```{r}
+ggbarplot <- function(peptide_counts_table){
+  library(ggplot2)
+  ggplot(peptide_counts_table) +
+    aes(rownames(peptide_counts_table), peptide_counts) +
+    geom_col(fill = "skyblue", width = 0.5) +
+    theme_bw() +
+    labs(x = "Flu Strain", y = "Peptide Counts")
+}
+
+#testing the function:
+counts_df <- data.frame(peptide_counts=c(3, 0, 0), rownames=c("A", "B",
+"C"))
+
+ggbarplot(counts_df)
+```
+
+```{r}
+#testing function 6 again:
+new.counts_df <- data.frame(peptide_counts=c(1, 3, 1), rownames=c("A", "B",
+"C"))
+
+ggbarplot(new.counts_df)
+```
+
